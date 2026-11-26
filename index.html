@@ -309,7 +309,7 @@ function importTokens(toks){
   toks.forEach(tok=>{ try{
     if(tok.startsWith('CCG1:')){ const o=dec(tok,'CCG1'); const id=clean(o.id); if(!id) throw 0;
       j.teams[id]={id,name:String(o.name||'Unnamed').slice(0,60),members:String(o.members||'').slice(0,200),answers:o.answers||{}}; nt++; }
-    else if(tok.startsWith('CCS1:')){ const o=dec(tok,'CCS1'); const name=String(o.judge||'Judge').slice(0,40); j.scores[name]=o.scores||{}; ns++; }
+    else if(tok.startsWith('CCS1:')){ const o=dec(tok,'CCS1'); const name=String(o.judge||'Judge').slice(0,40); j.scores[name]=o.scores||{}; Object.entries(o.teams||{}).forEach(([tid,tn])=>{ tid=clean(tid); if(tid&&!j.teams[tid]) j.teams[tid]={id:tid,name:String(tn).slice(0,60),members:'(from score code — answers not imported)',answers:{}}; }); ns++; }
     else bad++; }catch{ bad++; } });
   saveJ(j); jtab='teams'; render();
   $('#impmsg').innerHTML=`<p class="${bad?'warn':'ok'}">Imported ${nt} team(s), ${ns} judge score set(s)${bad?`, ${bad} unreadable`:''}.</p>`;
@@ -364,7 +364,7 @@ window.csv = () => { const rows=compute(J()); const q=s=>'"'+String(s).replace(/
   const out=[['Team',...ROUNDS.map(r=>'R'+r.n+' /'+ROUND_MAX(r)),'Total /'+TOTAL_MAX].map(q).join(',')];
   rows.forEach(x=>out.push([x.t.name,...ROUNDS.map(r=>n1(x.per[r.id])),n1(x.total)].map(q).join(',')));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'})); a.download='cyber-crisis-scores.csv'; a.click(); };
-window.exportScores = () => { const j=J(); const code=enc('CCS1',{judge:j.judge,scores:j.scores[j.judge]||{}});
+window.exportScores = () => { const j=J(); const sc=j.scores[j.judge]||{}; const teams={}; Object.keys(sc).forEach(id=>{ if(j.teams[id]) teams[id]=j.teams[id].name; }); const code=enc('CCS1',{judge:j.judge,scores:sc,teams});
   $('#sc').innerHTML=`<label>Score code for ${esc(j.judge)} — send to the lead judge</label><textarea readonly rows="4" onclick="this.select()">${esc(code)}</textarea>`; };
 
 function tabGuide(){
