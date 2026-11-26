@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Crisis – You Are In Command</title>
+<style>
+:root{--bg:#0a1020;--panel:#121a2e;--panel2:#18223a;--line:#27345a;--text:#e8edf8;--mute:#93a0bf;--red:#e5384f;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2a52 0,var(--bg) 60%);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 80px}
+h1,h2,h3{margin:.2em 0}
+h1{font-size:2.2rem;letter-spacing:.04em}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);border:1px solid var(--cyan);border-radius:99px;padding:2px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+button,.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.small{padding:4px 10px;font-size:.85rem}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea,select{width:100%;background:#0c1428;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{resize:vertical}
+label{display:block;margin:12px 0 4px;color:var(--mute);font-size:.9rem}
+.clock{position:sticky;top:0;z-index:5;background:rgba(10,16,32,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.clock .t{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cyan)}
+.clock.low .t{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;flex:1}
+.bar>i{display:block;height:100%;background:var(--cyan);transition:width .25s linear}
+.low .bar>i{background:var(--red)}
+.brief{border-left:4px solid var(--red);padding:10px 16px;background:var(--panel2);border-radius:0 10px 10px 0;font-size:1.1rem}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--panel2)}
+.opt:has(input:checked){border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.opt input{width:auto;margin-top:5px}
+.opt b{color:var(--cyan);font-size:1.2rem;min-width:1.2em}
+.mute{color:var(--mute)}
+.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{background:var(--panel);border:1px solid var(--line)}
+.tabs button.on{background:var(--red);border-color:var(--red)}
+.score{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.score button{background:var(--panel2);border:1px solid var(--line);min-width:42px}
+.score button.on{background:var(--cyan);color:#06202a;border-color:var(--cyan)}
+.score button.sug{outline:2px dashed var(--amber)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr.first td{font-size:1.3rem;font-weight:800;color:var(--amber)}
+.ans{white-space:pre-wrap;background:#0c1428;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
+.pill{font-size:.75rem;border-radius:99px;padding:2px 8px;border:1px solid var(--line);margin-left:6px}
+.right{text-align:right}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+code{background:#0c1428;padding:1px 6px;border-radius:6px}
+.big{font-size:1.15rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== CONFIGURE ME ===================== */
+const JUDGE_PIN = "2026";   // change before the meeting (keeps casual peeking out of judge mode)
+/* ======================================================== */
+
+const ROUNDS = [
+ { id:'r1', n:1, title:'Round 1 • The first alert', clock:'09:00', time:60,
+   headline:'What do you do first?',
+   brief:'Multiple failed administrator logins are detected against critical infrastructure. Shortly afterwards, an administrator account successfully authenticates from an unusual internal device.',
+   task:'Choose one option and be ready to explain what evidence you need next.',
+   fields:[
+     {k:'choice',type:'choice',label:'Your first move',options:{A:'Disable the administrator account immediately',B:'Investigate the source device and authentication activity',C:'Shut down the affected server',D:'Wait for additional alerts before acting'}},
+     {k:'why',type:'text',label:'Why? What evidence do you need next?',rows:4}],
+   guide:'B is the strongest initial response because it supports evidence-led containment. A may also be justified if the account is confirmed malicious, but immediate action should preserve evidence and avoid unnecessary disruption.',
+   rubric:[
+     {k:'decision',label:'Decision quality',max:3,hint:'B = 3, A = 2 (justified only if confirmed malicious), C = 1, D = 0',auto:{B:3,A:2,C:1,D:0},field:'choice'},
+     {k:'evidence',label:'Evidence reasoning',max:2,hint:'Names the evidence needed next (source device, auth logs, account scope)'}] },
+ { id:'r2', n:2, title:'Round 2 • Domain Controller activity', clock:'09:20', time:90,
+   headline:'The incident has escalated.',
+   brief:'Unusual activity is identified on a Domain Controller. There are indications that an Active Directory database file may have been copied. There is currently no confirmation that the file left the environment.',
+   task:'Your priority must balance evidence, containment and business continuity.',
+   fields:[
+     {k:'choice',type:'choice',label:'Your next move',options:{A:'Reset every employee password immediately',B:'Determine whether the file was exfiltrated and investigate the attack path',C:'Disconnect the entire corporate network',D:'Send a company-wide notification'}},
+     {k:'why',type:'text',label:'Why? How do you balance evidence, containment and continuity?',rows:4}],
+   guide:'B is the preferred next step. Copying is indicated, but exfiltration is unconfirmed. Teams should preserve evidence, scope affected systems and accounts, and prepare containment options. Ask two teams with different answers to defend their decision.',
+   rubric:[
+     {k:'decision',label:'Decision quality',max:3,hint:'B = 3, A = 1, D = 1, C = 0',auto:{B:3,A:1,C:0,D:1},field:'choice'},
+     {k:'balance',label:'Balances evidence, containment & continuity',max:2,hint:'Recognises exfiltration is unconfirmed; prepares containment options'}] },
+ { id:'r3', n:3, title:'Round 3 • The executive calls', clock:'10:00', time:60,
+   headline:'“Are our credentials compromised and is the environment safe?”',
+   brief:'The investigation is still underway. You do not yet have conclusive evidence.',
+   task:'Write the 30-second executive update you would deliver. A strong update says what is known, what remains under investigation, why it matters and what is happening next.',
+   fields:[
+     {k:'update',type:'text',label:'Your executive update',rows:9,ph:'What we know… What we do not yet know… Why it matters… What we are doing… Next decision point…'},
+     {k:'speaker',type:'input',label:'Who delivers it? (name)'}],
+   guide:'Select two or three teams to deliver their update aloud. Listen for: confirmed facts, unconfirmed risk, business implication, active actions and the next decision point. Avoid rewarding certainty that the evidence does not support.',
+   rubric:[
+     {k:'conf',label:'Confirmed vs unconfirmed',max:2},
+     {k:'risk',label:'Business risk explained',max:2},
+     {k:'actions',label:'Immediate actions stated',max:2},
+     {k:'nospec',label:'No speculation or overstatement',max:2},
+     {k:'comms',label:'Clear executive communication',max:2}] },
+ { id:'r4', n:4, title:'Final Round • The evidence arrives', clock:'11:00', time:120,
+   headline:'What are your first five actions?',
+   brief:'Investigators confirm that the credential database was exfiltrated. Assume that the credentials it contains are now potentially compromised.',
+   task:'Agree on exactly five actions and nominate one speaker.',
+   fields:[
+     {k:'a1',type:'input',label:'Action 1'},{k:'a2',type:'input',label:'Action 2'},{k:'a3',type:'input',label:'Action 3'},
+     {k:'a4',type:'input',label:'Action 4'},{k:'a5',type:'input',label:'Action 5'},
+     {k:'speaker',type:'input',label:'Nominated speaker'}],
+   guide:'Strong answers may include: activating crisis governance, scoping privileged and service accounts, preparing domain takeback, isolating confirmed compromised hosts, monitoring misuse, preserving evidence, and coordinating business continuity. Do not prescribe an exact order without considering operational dependencies.',
+   rubric:[
+     {k:'coverage',label:'Coverage of key actions',max:5,hint:'Governance, privileged/service account scoping, domain takeback, isolation, monitoring, evidence, continuity'},
+     {k:'sequence',label:'Sensible sequencing & dependencies',max:3,hint:'Preserves evidence before destructive steps; considers operational dependencies'},
+     {k:'specific',label:'Specific, actionable, exactly five',max:2}] },
+ { id:'r5', n:5, title:'The Twist • Business impact', clock:'11:20', time:90,
+   headline:'New information arrives while you are responding.',
+   brief:'NEW INFORMATION: Taking down one of the affected systems could interrupt an important customer service.',
+   task:'Revisit your five actions. Who decides? What protects customers?',
+   fields:[
+     {k:'changes',type:'text',label:'What changes? Revised five actions',rows:6,prefill:'r4'},
+     {k:'owner',type:'input',label:'Who decides? Name the decision owner'},
+     {k:'continuity',type:'text',label:'What protects customers? Define a continuity measure',rows:3}],
+   guide:'Technical containment decisions must be coordinated with business continuity and executive risk ownership. Look for a named business/executive decision owner, a concrete continuity measure (failover, manual workaround, customer comms) and actions adjusted rather than abandoned.',
+   rubric:[
+     {k:'revise',label:'Actions sensibly revisited',max:4},
+     {k:'owner',label:'Clear decision owner (business/exec involved)',max:3},
+     {k:'continuity',label:'Concrete customer continuity measure',max:3}] }
+];
+const DEBRIEF = [
+ ['Evidence before assumptions','Separate confirmed facts from indicators and hypotheses.'],
+ ['Targeted containment','Act quickly, but avoid unnecessary business disruption.'],
+ ['Clear decision rights','Know who can accept risk and authorise high-impact actions.'],
+ ['Executive communication','State what is known, the risk, actions and the next decision point.'],
+ ['Cross-functional response','Cyber Defense cannot manage a major incident alone.']];
+const ROUND_MAX = r => r.rubric.reduce((s,c)=>s+c.max,0);
+const TOTAL_MAX = ROUNDS.reduce((s,r)=>s+ROUND_MAX(r),0);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => String(s||'').replace(/[^a-zA-Z0-9]/g,'');
+const enc = (p,o) => p+':'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec = (s,p) => { if(!s.startsWith(p+':')) throw 0; return JSON.parse(decodeURIComponent(escape(atob(s.slice(p.length+1))))); };
+const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } };
+const save = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+const fmt = s => { s=Math.max(0,Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const rid = () => Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+let timer = null;
+const stopTimer = () => { if(timer){clearInterval(timer);timer=null;} };
+
+/* ===================== ROUTER ===================== */
+function render(){
+  stopTimer();
+  const h = location.hash;
+  if(h==='#team') return teamView();
+  if(h==='#judge') return judgeView();
+  $('#app').innerHTML = `<div class="wrap">
+    <span class="tag">GIS Meeting • Hosted by Cyber Defense</span>
+    <h1>CYBER CRISIS<br><span style="color:var(--red)">YOU ARE IN COMMAND</span></h1>
+    <p class="mute big">Fast decisions. Incomplete information. One shared objective.</p>
+    <div class="grid">
+      <div class="card"><h2>👥 I'm on a team</h2><p class="mute">One person per team opens this on a laptop or phone and types in the team's answers. Each round is timed and locked once submitted.</p><a href="#team"><button>Start as a team</button></a></div>
+      <div class="card"><h2>⚖️ I'm a judge / host</h2><p class="mute">Import team submissions, read answers, score against the rubric and show the leaderboard.</p><a href="#judge"><button class="ghost">Open judge console</button></a></div>
+    </div></div>`;
+}
+window.addEventListener('hashchange',render);
+
+/* ===================== TEAM MODE ===================== */
+const getTeam = () => load('ccg_team',null);
+const setTeam = t => save('ccg_team',t);
+
+function teamView(){
+  let t = getTeam();
+  if(!t){
+    $('#app').innerHTML = `<div class="wrap"><a href="#">← Back</a><h1>Team check-in</h1>
+      <div class="card"><label>Team name</label><input id="tname" maxlength="40" placeholder="e.g. Team Firewall">
+      <label>Team members (optional)</label><input id="tmem" maxlength="200" placeholder="names, comma separated">
+      <p class="mute">Rules: one answer per round, agreed by the whole team. The clock starts when you press Start and the round is <b>locked when time runs out</b> — whatever is typed is submitted. You can't go back.</p>
+      <button id="go">Check in</button></div></div>`;
+    $('#go').onclick=()=>{ const n=$('#tname').value.trim(); if(!n) return $('#tname').focus();
+      setTeam({id:rid(),name:n,members:$('#tmem').value.trim(),idx:0,deadline:null,answers:{},drafts:{}}); render(); };
+    return;
+  }
+  if(t.idx>=ROUNDS.length) return teamDone(t);
+  const r = ROUNDS[t.idx];
+  if(!t.deadline) return teamIntro(t,r);
+  teamLive(t,r);
+}
+
+function progressBlock(t){
+  if(!Object.keys(t.answers).length) return '';
+  return `<details class="card"><summary class="mute">Save progress code (backup)</summary>
+    <textarea readonly rows="3" onclick="this.select()">${esc(teamCode(t))}</textarea></details>`;
+}
+const teamCode = t => enc('CCG1',{id:t.id,name:t.name,members:t.members,answers:t.answers});
+
+function teamIntro(t,r){
+  const lastDone = t.idx>0;
+  $('#app').innerHTML = `<div class="wrap">
+    <div class="row" style="justify-content:space-between"><span class="tag">${esc(t.name)}</span><span class="mute">Round ${t.idx+1} of ${ROUNDS.length}</span></div>
+    ${lastDone?`<p class="ok">✔ Previous answer locked in.</p>`:''}
+    <div class="card" style="text-align:center">
+      <h2>${esc(r.title)}</h2>
+      <p class="big">You will have <b style="color:var(--cyan)">${r.time} seconds</b>.</p>
+      <p class="mute">The scenario is revealed when you press Start. The timer begins immediately. Make sure the whole team is ready.</p>
+      <button id="start" style="font-size:1.3rem;padding:14px 32px">▶ Start Round ${t.idx+1}</button>
+    </div>${progressBlock(t)}
+    <p class="right"><button class="ghost small" onclick="resetTeam()">Reset this team</button></p></div>`;
+  $('#start').onclick=()=>{ t.deadline=Date.now()+r.time*1000; t.drafts[r.id]=t.drafts[r.id]||{}; setTeam(t); render(); };
+}
+window.resetTeam=()=>{ if(confirm('Wipe this team and all its answers on this device?')){ localStorage.removeItem('ccg_team'); render(); } };
+
+function teamLive(t,r){
+  const d = t.drafts[r.id]||{};
+  const prefill = f => { if(d[f.k]!=null) return d[f.k];
+    if(f.prefill){ const a=t.answers[f.prefill]||{}; return ['a1','a2','a3','a4','a5'].map((k,i)=>a[k]?`${i+1}. ${a[k]}`:'').filter(Boolean).join('\n'); } return ''; };
+  const fields = r.fields.map(f=>{
+    if(f.type==='choice') return `<label>${esc(f.label)}</label>`+Object.entries(f.options).map(([k,v])=>
+      `<label class="opt"><input type="radio" name="${f.k}" value="${k}" ${d[f.k]===k?'checked':''}><b>${k}</b><span>${esc(v)}</span></label>`).join('');
+    if(f.type==='text') return `<label>${esc(f.label)}</label><textarea data-k="${f.k}" rows="${f.rows||4}" placeholder="${esc(f.ph||'')}">${esc(prefill(f))}</textarea>`;
+    return `<label>${esc(f.label)}</label><input data-k="${f.k}" value="${esc(prefill(f))}">`; }).join('');
+  $('#app').innerHTML = `
+    <div class="clock" id="clk"><div><span class="tag">${esc(t.name)}</span> <span class="mute">${esc(r.title)}</span></div><div class="bar"><i id="barfill" style="width:100%"></i></div><div class="t" id="tt">--:--</div></div>
+    <div class="wrap">
+      <div class="mute">${esc(r.clock)}</div><h2>${esc(r.headline)}</h2>
+      <div class="brief">${esc(r.brief)}</div>
+      <p class="warn"><b>Team task:</b> ${esc(r.task)}</p>
+      <div class="card">${fields}<p style="margin-top:18px"><button id="sub">Lock in answer</button> <span class="mute">When the timer hits 00:00 your answer is submitted automatically.</span></p></div>
+    </div>`;
+  const collect = () => { const o={};
+    r.fields.forEach(f=>{ if(f.type==='choice'){ const c=document.querySelector(`input[name="${f.k}"]:checked`); o[f.k]=c?c.value:''; }
+      else o[f.k]=(document.querySelector(`[data-k="${f.k}"]`)||{}).value||''; }); return o; };
+  $('#app').oninput = $('#app').onchange = () => { t.drafts[r.id]=collect(); setTeam(t); };
+  let done=false;
+  const submit = timedOut => { if(done) return; done=true; stopTimer();
+    const a = collect(); a.timedOut=!!timedOut; a.usedSec=Math.min(r.time,Math.round(r.time-(t.deadline-Date.now())/1000)); a.at=Date.now();
+    t.answers[r.id]=a; t.idx++; t.deadline=null; setTeam(t); render(); };
+  $('#sub').onclick=()=>{ if(confirm('Lock in this answer? You cannot change it afterwards.')) submit(false); };
+  const tick = () => { const left=(t.deadline-Date.now())/1000;
+    $('#tt').textContent=fmt(left); $('#barfill').style.width=Math.max(0,left/r.time*100)+'%';
+    $('#clk').classList.toggle('low',left<=10);
+    if(left<=0) submit(true); };
+  tick(); timer=setInterval(tick,250);
+}
+
+function teamDone(t){
+  const code = teamCode(t);
+  $('#app').innerHTML = `<div class="wrap"><span class="tag">${esc(t.name)}</span>
+    <h1>🏁 Exercise complete</h1>
+    <p class="big">All rounds are locked in. Hand your submission to the judges — either let them scan/copy the code below or download the file.</p>
+    <div class="card"><label>Submission code</label><textarea id="code" readonly rows="5" onclick="this.select()">${esc(code)}</textarea>
+    <p class="row"><button id="cp">Copy code</button><button class="ghost" id="dl">Download file</button></p></div>
+    <div class="card"><h3>Your answers</h3>${ROUNDS.map(r=>{const a=t.answers[r.id]||{};
+      return `<h4>${esc(r.title)} ${a.timedOut?'<span class="pill warn">time expired</span>':''}</h4>`+answerHtml(r,a);}).join('')}</div>
+    <p class="right"><button class="ghost small" onclick="resetTeam()">Reset this team</button></p></div>`;
+  $('#cp').onclick=()=>{ navigator.clipboard?.writeText(code); $('#code').select(); document.execCommand&&document.execCommand('copy'); $('#cp').textContent='Copied ✔'; };
+  $('#dl').onclick=()=>{ const b=new Blob([code],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`team-${clean(t.name)||'submission'}.ccg.txt`; a.click(); };
+}
+
+function answerHtml(r,a){
+  return r.fields.map(f=>{ let v=a[f.k]||''; if(f.type==='choice'&&v) v=`${v} — ${f.options[v]}`;
+    return `<div class="mute" style="font-size:.85rem">${esc(f.label)}</div><div class="ans">${v?esc(v):'<i class="mute">(no answer)</i>'}</div>`; }).join('');
+}
+
+/* ===================== JUDGE MODE ===================== */
+let jtab = 'teams', jteam = null;
+const J = () => load('ccg_judge',{teams:{},scores:{},judge:'Judge 1'});
+const saveJ = j => save('ccg_judge',j);
+
+function judgeView(){
+  if(sessionStorage.getItem('ccg_pin')!==JUDGE_PIN){
+    $('#app').innerHTML = `<div class="wrap"><a href="#">← Back</a><h1>Judge console</h1><div class="card"><label>PIN</label><input id="pin" type="password" autofocus><p><button id="ok">Unlock</button> <span id="err" class="bad"></span></p></div></div>`;
+    const go=()=>{ if($('#pin').value===JUDGE_PIN){ sessionStorage.setItem('ccg_pin',JUDGE_PIN); render(); } else $('#err').textContent='Wrong PIN'; };
+    $('#ok').onclick=go; $('#pin').onkeydown=e=>{ if(e.key==='Enter') go(); }; return;
+  }
+  const j=J();
+  const tabs=[['teams','Teams & import'],['score','Score'],['board','Leaderboard'],['guide','Facilitator guide']];
+  let body='';
+  if(jtab==='teams') body=tabTeams(j); else if(jtab==='score') body=tabScore(j);
+  else if(jtab==='board') body=tabBoard(j); else body=tabGuide();
+  $('#app').innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>⚖️ Judge console</h1><a href="#">Exit</a></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${jtab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
+}
+window.setTab = k => { jtab=k; render(); };
+
+function tabTeams(j){
+  const ids=Object.keys(j.teams);
+  return `<div class="card"><label>Your judge name (scores are saved under this name)</label>
+    <input value="${esc(j.judge)}" onchange="setJudge(this.value)">
+    <p class="mute">Several judges can each score on their own device, then export their scores and import them on the lead judge's device — the leaderboard averages across judges.</p></div>
+  <div class="card"><h3>Import</h3>
+    <p class="mute">Paste team submission codes (one per line, any number) or judge score codes, or load the downloaded files.</p>
+    <textarea id="imp" rows="4" placeholder="CCG1:…"></textarea>
+    <p class="row"><button onclick="doImport()">Import pasted codes</button>
+    <input type="file" id="files" multiple accept=".txt,.json" style="width:auto" onchange="fileImport(this)"></p><div id="impmsg"></div></div>
+  <div class="card"><h3>Teams (${ids.length})</h3>
+    ${ids.length?`<table><tr><th>#</th><th>Team</th><th>Rounds answered</th><th></th></tr>${ids.map((id,i)=>{const t=j.teams[id];
+      return `<tr><td>${i+1}</td><td>${esc(t.name)}<div class="mute" style="font-size:.8rem">${esc(t.members||'')}</div></td><td>${Object.keys(t.answers).length}/${ROUNDS.length}</td>
+      <td class="right"><button class="small" onclick="scoreTeam('${id}')">Score</button> <button class="small ghost" onclick="delTeam('${id}')">Remove</button></td></tr>`}).join('')}</table>`:'<p class="mute">No teams imported yet.</p>'}
+    <p class="row"><button class="ghost small" onclick="demo()">Load demo teams (for a dry run)</button><button class="ghost small" onclick="wipe()">Clear all judge data</button></p></div>`;
+}
+window.setJudge = v => { const j=J(); const old=j.judge; v=v.trim()||'Judge 1'; if(old!==v){ j.scores[v]=j.scores[old]||j.scores[v]||{}; if(old in j.scores) delete j.scores[old]; } j.judge=v; saveJ(j); render(); };
+window.doImport = () => importTokens($('#imp').value.split(/\s+/).filter(Boolean));
+window.fileImport = async inp => { const toks=[]; for(const f of inp.files){ toks.push(...(await f.text()).split(/\s+/).filter(Boolean)); } importTokens(toks); };
+function importTokens(toks){
+  const j=J(); let nt=0,ns=0,bad=0;
+  toks.forEach(tok=>{ try{
+    if(tok.startsWith('CCG1:')){ const o=dec(tok,'CCG1'); const id=clean(o.id); if(!id) throw 0;
+      j.teams[id]={id,name:String(o.name||'Unnamed').slice(0,60),members:String(o.members||'').slice(0,200),answers:o.answers||{}}; nt++; }
+    else if(tok.startsWith('CCS1:')){ const o=dec(tok,'CCS1'); const name=String(o.judge||'Judge').slice(0,40); j.scores[name]=o.scores||{}; ns++; }
+    else bad++; }catch{ bad++; } });
+  saveJ(j); jtab='teams'; render();
+  $('#impmsg').innerHTML=`<p class="${bad?'warn':'ok'}">Imported ${nt} team(s), ${ns} judge score set(s)${bad?`, ${bad} unreadable`:''}.</p>`;
+}
+window.delTeam = id => { if(!confirm('Remove this team and its scores?')) return; const j=J(); delete j.teams[id]; Object.values(j.scores).forEach(s=>delete s[id]); saveJ(j); render(); };
+window.wipe = () => { if(confirm('Delete ALL teams and scores on this device?')){ localStorage.removeItem('ccg_judge'); render(); } };
+window.scoreTeam = id => { jteam=id; jtab='score'; render(); };
+
+function tabScore(j){
+  const ids=Object.keys(j.teams);
+  if(!ids.length) return `<div class="card mute">Import at least one team first.</div>`;
+  if(!jteam||!j.teams[jteam]) jteam=ids[0];
+  const t=j.teams[jteam]; const my=(j.scores[j.judge]||{})[jteam]||{};
+  const tot=ROUNDS.reduce((s,r)=>s+r.rubric.reduce((x,c)=>x+(my[r.id+'.'+c.k]||0),0),0);
+  return `<div class="card row" style="justify-content:space-between"><div style="flex:1;min-width:200px"><label>Team</label>
+    <select onchange="jteam=this.value;render()">${ids.map(i=>`<option value="${i}" ${i===jteam?'selected':''}>${esc(j.teams[i].name)}</option>`).join('')}</select></div>
+    <div class="big">Your total: <b style="color:var(--cyan)">${tot} / ${TOTAL_MAX}</b> <span class="mute">(${esc(j.judge)})</span></div></div>
+  ${ROUNDS.map(r=>{ const a=t.answers[r.id]; const rt=r.rubric.reduce((x,c)=>x+(my[r.id+'.'+c.k]||0),0);
+    return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(r.title)}${a&&a.timedOut?'<span class="pill warn">time expired</span>':''}</h3><b>${rt} / ${ROUND_MAX(r)}</b></div>
+      <details><summary class="mute">Facilitator guidance</summary><p class="mute">${esc(r.guide)}</p></details>
+      ${a?answerHtml(r,a):'<p class="warn">This team has not answered this round.</p>'}
+      ${r.rubric.map(c=>{ const cur=my[r.id+'.'+c.k]; let sug=null;
+        if(c.auto&&a&&a[c.field]) sug=c.auto[a[c.field]];
+        return `<div style="margin-top:10px"><b>${esc(c.label)}</b> <span class="mute">(0–${c.max})</span>${c.hint?`<div class="mute" style="font-size:.82rem">${esc(c.hint)}</div>`:''}
+        <div class="score">${Array.from({length:c.max+1},(_,v)=>`<button class="${cur===v?'on':''} ${cur==null&&sug===v?'sug':''}" onclick="setScore('${r.id}.${c.k}',${v})">${v}</button>`).join('')}
+        ${sug!=null?`<span class="warn" style="font-size:.82rem">suggested: ${sug}</span>`:''}</div></div>`; }).join('')}</div>`; }).join('')}`;
+}
+window.setScore = (key,v) => { const j=J(); j.scores[j.judge]=j.scores[j.judge]||{}; const s=j.scores[j.judge][jteam]=j.scores[j.judge][jteam]||{};
+  if(s[key]===v) delete s[key]; else s[key]=v; saveJ(j); const y=scrollY; render(); scrollTo(0,y); };
+
+function compute(j){
+  return Object.values(j.teams).map(t=>{
+    const per={}; let total=0, judges=0;
+    ROUNDS.forEach(r=>{ let rs=0; r.rubric.forEach(c=>{ const vals=Object.values(j.scores).map(s=>(s[t.id]||{})[r.id+'.'+c.k]).filter(v=>v!=null);
+      if(vals.length) rs+=vals.reduce((a,b)=>a+b,0)/vals.length; }); per[r.id]=rs; total+=rs; });
+    judges=Object.values(j.scores).filter(s=>s[t.id]&&Object.keys(s[t.id]).length).length;
+    return {t,per,total,judges}; }).sort((a,b)=>b.total-a.total);
+}
+const n1 = x => (Math.round(x*10)/10).toString();
+function tabBoard(j){
+  const rows=compute(j);
+  if(!rows.length) return `<div class="card mute">No teams yet.</div>`;
+  let rank=0,prev=null;
+  return `<div class="card"><h2>🏆 Leaderboard</h2><table><tr><th>Rank</th><th>Team</th>${ROUNDS.map(r=>`<th>R${r.n}<div class="mute" style="font-size:.7rem">/${ROUND_MAX(r)}</div></th>`).join('')}<th>Total<div class="mute" style="font-size:.7rem">/${TOTAL_MAX}</div></th></tr>
+  ${rows.map((x,i)=>{ if(prev===null||x.total!==prev) rank=i+1; prev=x.total;
+    return `<tr class="${rank===1&&x.total>0?'first':''}"><td>${rank===1&&x.total>0?'🥇':rank}</td><td>${esc(x.t.name)}${x.judges>1?`<span class="pill">${x.judges} judges</span>`:''}</td>${ROUNDS.map(r=>`<td>${n1(x.per[r.id])}</td>`).join('')}<td><b>${n1(x.total)}</b></td></tr>`; }).join('')}</table>
+  <p class="mute">Totals average the scores of every judge who scored that criterion. Project this screen for the winners' reveal.</p>
+  <p class="row"><button class="ghost small" onclick="csv()">Download CSV</button><button class="ghost small" onclick="exportScores()">Export my scores (for the lead judge)</button></p>
+  <div id="sc"></div></div>`;
+}
+window.csv = () => { const rows=compute(J()); const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const out=[['Team',...ROUNDS.map(r=>'R'+r.n+' /'+ROUND_MAX(r)),'Total /'+TOTAL_MAX].map(q).join(',')];
+  rows.forEach(x=>out.push([x.t.name,...ROUNDS.map(r=>n1(x.per[r.id])),n1(x.total)].map(q).join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'})); a.download='cyber-crisis-scores.csv'; a.click(); };
+window.exportScores = () => { const j=J(); const code=enc('CCS1',{judge:j.judge,scores:j.scores[j.judge]||{}});
+  $('#sc').innerHTML=`<label>Score code for ${esc(j.judge)} — send to the lead judge</label><textarea readonly rows="4" onclick="this.select()">${esc(code)}</textarea>`; };
+
+function tabGuide(){
+  return `<div class="card"><h3>Running the session (15–20 min)</h3>
+    <ol><li>Split the room into teams of 4–6; each team nominates a typist with a laptop/phone and opens the game link.</li>
+    <li>Ask all teams to check in, then say <b>"Start Round 1"</b> together so everyone begins at the same moment (the timer is per device, so sync matters).</li>
+    <li>Each team's timer is locked to its device — reloading the page does not reset it, and an expired round auto-submits.</li>
+    <li>Judges can score live from the Score tab (answers appear after the team's code is imported) or after the session.</li>
+    <li>Round 3 and the Final Round work well with 2–3 teams presenting aloud — judges can score the spoken version.</li></ol></div>
+  ${ROUNDS.map(r=>`<div class="card"><h3>${esc(r.title)} <span class="pill">${r.time}s</span></h3><p class="mute">${esc(r.brief)}</p><p>${esc(r.guide)}</p>
+    <p class="mute" style="font-size:.85rem">Rubric: ${r.rubric.map(c=>`${esc(c.label)} (${c.max})`).join(' • ')} = ${ROUND_MAX(r)}</p></div>`).join('')}
+  <div class="card"><h3>Debrief — what strong response looks like</h3><ol>${DEBRIEF.map(d=>`<li><b>${d[0]}</b> — ${d[1]}</li>`).join('')}</ol>
+    <p class="warn">Final question: What is one thing your function would do differently after this exercise?</p></div>`;
+}
+
+window.demo = () => { const j=J();
+  const mk=(name,c1,c2)=>{ const id=clean(name)+rid().slice(0,3); j.teams[id]={id,name,members:'demo',answers:{
+    r1:{choice:c1,why:'Need auth logs and device identity.',timedOut:false},r2:{choice:c2,why:'Exfiltration unconfirmed; preserve evidence.',timedOut:false},
+    r3:{update:'Known: DC activity. Unknown: exfiltration. Risk: credential exposure. Actions: investigating. Next update 11:00.',speaker:'Sam'},
+    r4:{a1:'Activate crisis governance',a2:'Scope privileged accounts',a3:'Preserve evidence',a4:'Isolate confirmed hosts',a5:'Monitor for misuse',speaker:'Alex'},
+    r5:{changes:'Keep affected service up with monitoring; isolate others.',owner:'CIO',continuity:'Failover + customer comms.'}}}; };
+  mk('Team Firewall','B','B'); mk('Team Packet','A','D'); mk('Team Zero Trust','C','B');
+  saveJ(j); render(); };
+
+render();
+</script>
+</body>
+</html>
